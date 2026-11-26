@@ -6,26 +6,28 @@
     <title>Equine Nutrition Calculator - Lawyer Style</title>
     <style>
         :root {
-            --primary: #3b82f6;
+            --primary: #2563eb;
             --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-color: #334155;
+            --card-bg: rgba(255, 255, 255, 0.78);
+            --text-color: #0f172a;
             --border-color: #cbd5e1;
-            --input-bg: #f1f5f9;
+            --input-bg: rgba(241, 245, 249, 0.88);
             --color-wt: #0284c7;
-            --color-pct: #16a34a;
-            --color-water: #0d9488;
+            --color-pct: #15803d;
+            --color-water: #0f766e;
+            --bg-overlay: rgba(248, 250, 252, 0.34);
         }
         [data-theme="dark"] {
             --primary: #60a5fa;
             --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --text-color: #cbd5e1;
-            --border-color: #334155;
-            --input-bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.74);
+            --text-color: #f1f5f9;
+            --border-color: #475569;
+            --input-bg: rgba(15, 23, 42, 0.86);
             --color-wt: #38bdf8;
             --color-pct: #4ade80;
             --color-water: #2dd4bf;
+            --bg-overlay: rgba(15, 23, 42, 0.38);
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -34,9 +36,36 @@
             margin: 0;
             line-height: 1.6;
             transition: background 0.3s, color 0.3s;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .horse-photo-bg {
+            position: fixed;
+            inset: 0;
+            background-image: url("https://images.pexels.com/photos/30803625/pexels-photo-30803625.jpeg?auto=compress&cs=tinysrgb&w=1600");
+            background-size: cover;
+            background-position: center 25%;
+            background-repeat: no-repeat;
+            filter: contrast(1.06) saturate(1.12);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .horse-photo-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-overlay);
+            z-index: 0;
+            pointer-events: none;
+            transition: background-color 0.3s;
+        }
+        header, .container, footer {
+            position: relative;
+            z-index: 1;
         }
         header {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.88), rgba(37, 99, 235, 0.85));
+            backdrop-filter: blur(6px);
             color: #fff;
             padding: 25px 20px;
             text-align: center;
@@ -46,8 +75,8 @@
             position: absolute;
             top: 18px;
             right: 18px;
-            background: rgba(255,255,255,0.15);
-            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.18);
+            border: 2px solid rgba(255,255,255,0.35);
             color: #fff;
             padding: 7px 14px;
             border-radius: 20px;
@@ -57,9 +86,12 @@
         .container { max-width: 780px; margin: 28px auto; padding: 0 15px; }
         .section-card {
             background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             padding: 28px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            border: 1px solid rgba(255,255,255,0.12);
             border-top: 4px solid var(--primary);
         }
         h2 { color: var(--primary); margin: 0 0 6px 0; font-size: 1.65rem; }
@@ -126,15 +158,26 @@
             font-size: 0.95rem;
             display: none;
         }
-        footer { text-align: center; padding: 20px; margin-top: 30px; font-size: 0.9rem; opacity: 0.85; }
+        footer {
+            text-align: center;
+            padding: 14px 20px;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--border-color);
+        }
     </style>
 </head>
 <body data-theme="dark">
 
+<div class="horse-photo-bg" aria-hidden="true"></div>
+<div class="horse-photo-overlay" aria-hidden="true"></div>
+
 <header>
     <button class="theme-toggle" onclick="toggleTheme()">🌓 Light / Dark</button>
     <h1>Equine Feed & Water Visualizer</h1>
-    <p style="margin: 4px 0 0 0; font-size: 0.92rem; opacity: 0.9;">Developer: Ayman Yousry</p>
+    <p style="margin: 4px 0 0 0; font-size: 0.92rem; opacity: 0.92;">Developer: Ayman Yousry</p>
 </header>
 
 <div class="container">
