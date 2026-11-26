@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equine Nutrition Calculator - Lawyer Style</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #334155;
+            --border-color: #cbd5e1;
+            --input-bg: #f1f5f9;
+            --color-wt: #0284c7;
+            --color-pct: #16a34a;
+            --color-water: #0d9488;
+        }
+        [data-theme="dark"] {
+            --primary: #60a5fa;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #cbd5e1;
+            --border-color: #334155;
+            --input-bg: #0f172a;
+            --color-wt: #38bdf8;
+            --color-pct: #4ade80;
+            --color-water: #2dd4bf;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #fff;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .theme-toggle {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .container { max-width: 780px; margin: 28px auto; padding: 0 15px; }
+        .section-card {
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border-top: 4px solid var(--primary);
+        }
+        h2 { color: var(--primary); margin: 0 0 6px 0; font-size: 1.65rem; }
+        hr { border: 0; height: 1px; background: var(--border-color); margin-bottom: 22px; }
+        .law-box-preview {
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 22px;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: bold;
+        }
+        .dynamic-slot {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-weight: 800;
+        }
+        .slot-wt { border: 2px solid var(--color-wt); color: var(--color-wt); }
+        .slot-pct { border: 2px solid var(--color-pct); color: var(--color-pct); }
+        .slot-water { border: 2px solid var(--color-water); color: var(--color-water); }
+        .form-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            font-size: 15px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        .action-btn {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 13px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .result-box {
+            margin-top: 18px;
+            padding: 16px;
+            background-color: var(--input-bg);
+            border-left: 5px solid var(--primary);
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .step-breakdown {
+            margin-top: 12px;
+            padding: 14px;
+            background: var(--input-bg);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            display: none;
+        }
+        footer { text-align: center; padding: 20px; margin-top: 30px; font-size: 0.9rem; opacity: 0.85; }
+    </style>
+</head>
+<body data-theme="dark">
+
+<header>
+    <button class="theme-toggle" onclick="toggleTheme()">🌓 Light / Dark</button>
+    <h1>Equine Feed & Water Visualizer</h1>
+    <p style="margin: 4px 0 0 0; font-size: 0.92rem; opacity: 0.9;">Developer: Ayman Yousry</p>
+</header>
+
+<div class="container">
+    <div id="horseCard" class="section-card active">
+        <h2>Horse Daily Feed & Water Calculator</h2>
+        <hr>
+
+        <div class="law-box-preview">
+            DMI = <span id="prev_wt" class="dynamic-slot slot-wt">BW</span> × <span id="prev_pct" class="dynamic-slot slot-pct">DMI%</span> &nbsp;|&nbsp;
+            Water ≈ <span id="prev_wt2" class="dynamic-slot slot-wt">BW</span> × <span id="prev_w" class="dynamic-slot slot-water">0.05</span> L
+        </div>
+
+        <div class="form-grid">
+            <div>
+                <label>Body Weight (kg):</label>
+                <input type="number" id="h_wt" value="500" min="50" oninput="calcHorse()">
+            </div>
+
+            <div>
+                <label>Sex / Physiological Status:</label>
+                <select id="h_sex" onchange="calcHorse()">
+                    <option value="male_maint">Male — Gelding / Stallion (Maintenance / Light Work)</option>
+                    <option value="male_breed">Male — Active Breeding Stallion</option>
+                    <option value="female_maint">Female — Mare (Maintenance / Light Work)</option>
+                    <option value="female_preg">Female — Mare (Late Gestation)</option>
+                    <option value="female_lact">Female — Mare (Lactation)</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Age Group:</label>
+                <select id="h_age" onchange="calcHorse()">
+                    <option value="adult">Adult (3+ years)</option>
+                    <option value="foal">Foal / Weanling (Under 1 year)</option>
+                    <option value="yearling">Yearling / Young (1–2 years)</option>
+                    <option value="senior">Senior (15+ years)</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Climate / Work Adjustment:</label>
+                <select id="h_env" onchange="calcHorse()">
+                    <option value="normal">Normal Weather / Light Activity</option>
+                    <option value="hot_work">Hot Weather or Moderate/Heavy Work</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="action-btn" onclick="calcHorse()">Calculate Daily Feed & Water</button>
+
+        <div class="result-box" id="res_horse">Result: --</div>
+        <div class="step-breakdown" id="step_horse"></div>
+    </div>
+</div>
+
+<footer>
+    Equine Feed & Water Visualizer &copy; 2026 | Developed by Ayman Yousry
+</footer>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        body.setAttribute("data-theme", body.getAttribute("data-theme") === "light" ? "dark" : "light");
+    }
+
+    function calcHorse() {
+        const wt = parseFloat(document.getElementById("h_wt").value) || 0;
+        const sex = document.getElementById("h_sex").value;
+        const age = document.getElementById("h_age").value;
+        const env = document.getElementById("h_env").value;
+
+        if (wt <= 0) {
+            document.getElementById("res_horse").innerText = "Please enter a valid body weight (> 0 kg).";
+            return;
+        }
+
+        let dmiPct = 2.0;
+        let label = "Adult Maintenance";
+
+        if (age === "foal") {
+            dmiPct = 3.0;
+            label = "Growing Foal / Weanling";
+        } else if (age === "yearling") {
+            dmiPct = 2.5;
+            label = "Growing Yearling";
+        } else if (sex === "female_lact") {
+            dmiPct = 2.8;
+            label = "Lactating Mare";
+        } else if (sex === "female_preg") {
+            dmiPct = 2.2;
+            label = "Late Gestation Mare";
+        } else if (sex === "male_breed") {
+            dmiPct = 2.2;
+            label = "Breeding Stallion";
+        } else if (sex === "male_maint" || sex === "female_maint") {
+            dmiPct = 1.8;
+            label = sex === "male_maint" ? "Male Maintenance" : "Female Maintenance";
+        }
+
+        if (env === "hot_work" && age !== "foal") {
+            dmiPct = Math.min(3.5, +(dmiPct + 0.2).toFixed(2));
+        }
+
+        const dmiKg = wt * (dmiPct / 100);
+        const asFedApproxKg = dmiKg / 0.90;
+
+        let waterFactor = 0.05;
+        if (sex === "female_lact") waterFactor = 0.09;
+        if (env === "hot_work") waterFactor += 0.025;
+        const waterLiters = wt * waterFactor;
+
+        document.getElementById("prev_wt").innerText = wt + "kg";
+        document.getElementById("prev_wt2").innerText = wt + "kg";
+        document.getElementById("prev_pct").innerText = dmiPct.toFixed(1) + "%";
+        document.getElementById("prev_w").innerText = waterFactor.toFixed(3);
+
+        document.getElementById("res_horse").innerHTML =
+            `Dry Matter Intake (DMI) = <strong>${dmiKg.toFixed(2)} kg/day</strong> (~<strong>${asFedApproxKg.toFixed(2)} kg</strong> as-fed) &nbsp;|&nbsp; Water = <strong>${waterLiters.toFixed(1)} L/day</strong>`;
+
+        const step = document.getElementById("step_horse");
+        step.style.display = "block";
+        step.innerHTML =
+            `<strong>Calculation Steps (${label}):</strong><br>` +
+            `1. DMI = ${wt} kg × (${dmiPct.toFixed(1)}% ÷ 100) = <strong>${dmiKg.toFixed(2)} kg DM/day</strong><br>` +
+            `2. Approx. As-Fed Feed (at ~90% DM) = ${dmiKg.toFixed(2)} ÷ 0.90 = <strong>${asFedApproxKg.toFixed(2)} kg/day</strong><br>` +
+            `3. Water Requirement = ${wt} kg × ${waterFactor.toFixed(3)} L/kg = <strong>${waterLiters.toFixed(1)} Liters/day</strong>`;
+    }
+
+    calcHorse();
+</script>
+
+</body>
+</html>
